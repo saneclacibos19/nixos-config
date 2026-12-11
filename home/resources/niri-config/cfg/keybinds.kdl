@@ -1,0 +1,123 @@
+binds {
+    // ─── ПРОГРАММЫ ───
+    Mod+Return    { spawn "kitty"; }                                    // Терминал Kitty
+    Mod+Space     hotkey-overlay-title="Open App Launcher: noctalia launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }  // Лаунчер Noctalia
+    Mod+B         { spawn "zen-beta"; }                                 // Zen Browser
+    Mod+E         { spawn "nautilus-fast"; }                            // Nautilus (резидентный, мгновенно)
+    Mod+Shift+1   { spawn "AmneziaVPN"; }                               // AmneziaVPN (служба стартует вместе с ним, system/vpn.nix)
+    Mod+Shift+2   { spawn "Throne"; }                                   // Throne
+    Mod+Slash     repeat=false hotkey-overlay-title="Dictation: start/stop" { spawn "dictate"; }  // Диктовка: старт/стоп (home/whisper-dictation.nix)
+
+    // ─── ЗВУК ───
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+ -l 1.0"; }  // Громче (шаг 5%)
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }        // Тише (шаг 5%)
+    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }        // Выкл звук
+    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }      // Выкл микрофон
+    XF86AudioPlay        allow-when-locked=true { spawn-sh "playerctl play-pause"; }  // Play/Pause
+    XF86AudioPause       allow-when-locked=true { spawn-sh "playerctl pause"; }       // Пауза
+    XF86AudioStop        allow-when-locked=true { spawn-sh "playerctl stop"; }        // Стоп
+    XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }    // Предыдущий трек
+    XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }        // Следующий трек
+
+    // ─── ЯРКОСТЬ ───
+    XF86MonBrightnessUp   allow-when-locked=true { spawn-sh "noctalia msg brightness-up"; }    // Ярче
+    XF86MonBrightnessDown allow-when-locked=true { spawn-sh "noctalia msg brightness-down"; }  // Темнее
+
+    // ─── ОКНА ───
+    Mod+Q        { close-window; }                // Закрыть окно
+    Mod+O        { toggle-overview; }             // Обзор рабочих столов
+    Mod+F        { maximize-column; }             // Развернуть колонку
+    Mod+Shift+F  { fullscreen-window; }           // Полный экран
+    Mod+M        { maximize-window-to-edges; }    // Растянуть окно
+    Mod+V        { toggle-window-floating; }      // Плавающее окно
+    Mod+Shift+V  { switch-focus-between-floating-and-tiling; }  // Переключить фокус плавающее/тайловое
+    Mod+W        { toggle-column-tabbed-display; } // Вкладки в колонке
+    Mod+R        { switch-preset-column-width; }  // Ширина колонки (1/3 → 1/2 → 2/3)
+    Mod+Shift+R  { switch-preset-column-width-back; }  // Ширина колонки (обратно)
+    Mod+Shift+W  { set-column-width "50%"; }     // Ширина колонки 50%
+    Mod+Minus    { set-column-width "-5%"; }     // Уже колонку
+    Mod+Equal    { set-column-width "+5%"; }     // Шире колонку
+    Mod+Shift+Minus { set-window-height "-5%"; } // Ниже окно
+    Mod+Shift+Equal { set-window-height "+5%"; } // Выше окно
+    Mod+C        { center-column; }               // Центрировать колонку
+    Mod+Ctrl+C   { center-visible-columns; }      // Центрировать все колонки
+    Mod+Ctrl+F   { expand-column-to-available-width; }  // Расширить на всё место
+    Mod+Ctrl+R   { reset-window-height; }         // Сбросить высоту окна
+
+    // ─── НАВИГАЦИЯ ───
+    Mod+H        { focus-column-left; }     // Фокус влево
+    Mod+J        { focus-window-down; }     // Фокус вниз
+    Mod+K        { focus-window-up; }       // Фокус вверх
+    Mod+L        { focus-column-right; }    // Фокус вправо
+    Mod+Left     { focus-column-left; }     // Фокус влево (стрелка)
+    Mod+Down     { focus-window-down; }     // Фокус вниз (стрелка)
+    Mod+Up       { focus-window-up; }       // Фокус вверх (стрелка)
+    Mod+Right    { focus-column-right; }    // Фокус вправо (стрелка)
+
+    Mod+Ctrl+H   { move-column-left; }      // Переместить колонку влево
+    Mod+Ctrl+J   { move-window-down; }      // Переместить окно вниз
+    Mod+Ctrl+K   { move-window-up; }        // Переместить окно вверх
+    Mod+Ctrl+L   { move-column-right; }     // Переместить колонку вправо
+    Mod+Ctrl+Left  { move-column-left; }    // Переместить колонку влево (стрелка)
+    Mod+Ctrl+Down  { move-window-down; }    // Переместить окно вниз (стрелка)
+    Mod+Ctrl+Up    { move-window-up; }      // Переместить окно вверх (стрелка)
+    Mod+Ctrl+Right { move-column-right; }   // Переместить колонку вправо (стрелка)
+
+    Mod+Home     { focus-column-first; }    // Первая колонка
+    Mod+End      { focus-column-last; }     // Последняя колонка
+    Mod+Ctrl+Home { move-column-to-first; } // Переместить в начало
+    Mod+Ctrl+End  { move-column-to-last; }  // Переместить в конец
+
+    Mod+BracketLeft  { consume-or-expel-window-left; }   // Втянуть/вытолкнуть окно влево
+    Mod+BracketRight { consume-or-expel-window-right; }  // Втянуть/вытолкнуть окно вправо
+    Mod+Comma  { consume-window-into-column; }           // Втянуть окно в колонку
+    Mod+Period repeat=false { spawn "dictate-period"; }  // Вытолкнуть окно из колонки; на русской раскладке — диктовка (home/whisper-dictation.nix)
+
+    // ─── РАБОЧИЕ СТОЛЫ ───
+    Mod+1 { focus-workspace 1; }   // Рабочий стол 1
+    Mod+2 { focus-workspace 2; }   // Рабочий стол 2
+    Mod+3 { focus-workspace 3; }   // Рабочий стол 3
+    Mod+4 { focus-workspace 4; }   // Рабочий стол 4
+    Mod+5 { focus-workspace 5; }   // Рабочий стол 5
+    Mod+6 { focus-workspace 6; }   // Рабочий стол 6
+    Mod+7 { focus-workspace 7; }   // Рабочий стол 7
+    Mod+8 { focus-workspace 8; }   // Рабочий стол 8
+    Mod+9 { focus-workspace 9; }   // Рабочий стол 9
+
+    Mod+Ctrl+1 { move-column-to-workspace 1; }  // Окно на стол 1
+    Mod+Ctrl+2 { move-column-to-workspace 2; }  // Окно на стол 2
+    Mod+Ctrl+3 { move-column-to-workspace 3; }  // Окно на стол 3
+    Mod+Ctrl+4 { move-column-to-workspace 4; }  // Окно на стол 4
+    Mod+Ctrl+5 { move-column-to-workspace 5; }  // Окно на стол 5
+    Mod+Ctrl+6 { move-column-to-workspace 6; }  // Окно на стол 6
+    Mod+Ctrl+7 { move-column-to-workspace 7; }  // Окно на стол 7
+    Mod+Ctrl+8 { move-column-to-workspace 8; }  // Окно на стол 8
+    Mod+Ctrl+9 { move-column-to-workspace 9; }  // Окно на стол 9
+
+    Mod+U { focus-workspace-down; }             // Следующий стол
+    Mod+I { focus-workspace-up; }               // Предыдущий стол
+    Mod+Page_Down { focus-workspace-down; }     // Следующий стол
+    Mod+Page_Up   { focus-workspace-up; }       // Предыдущий стол
+
+    Mod+Ctrl+U { move-column-to-workspace-down; }  // Окно на следующий стол
+    Mod+Ctrl+I { move-column-to-workspace-up; }    // Окно на предыдущий стол
+
+    Mod+Shift+U { move-workspace-down; }        // Сдвинуть стол вниз
+    Mod+Shift+I { move-workspace-up; }          // Сдвинуть стол вверх
+
+    Mod+WheelScrollDown { focus-column-right; }    // Скролл вниз: колонка справа
+    Mod+WheelScrollUp   { focus-column-left; }     // Скролл вверх: колонка слева
+    Mod+WheelScrollRight { focus-column-right; }                    // Скролл: вправо
+    Mod+WheelScrollLeft  { focus-column-left; }                     // Скролл: влево
+
+    // ─── СКРИНШОТЫ ───
+    Print        { screenshot; }         // Скриншот экрана
+    Ctrl+Print   { screenshot-screen; }  // Скриншот всего
+    Alt+Print    { screenshot-window; }  // Скриншот окна
+
+    // ─── СИСТЕМА ───
+    Mod+Shift+E     { spawn-sh "noctalia msg panel-toggle session"; }  // Меню сессии Noctalia
+    Ctrl+Alt+Delete { quit; }                    // Выход (как Windows)
+    Mod+Shift+P     { power-off-monitors; }      // Выключить мониторы
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }  // Разблокировать клавиши
+}

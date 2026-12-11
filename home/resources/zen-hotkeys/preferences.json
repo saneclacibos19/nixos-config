@@ -1,0 +1,14 @@
+[
+  { "property": "zen-hotkeys.bindings.prev-tab-in-group", "label": "Предыдущая вкладка в группе", "type": "string", "defaultValue": "Alt+Left", "placeholder": "Нажмите сочетание" },
+  { "property": "zen-hotkeys.bindings.next-tab-in-group", "label": "Следующая вкладка в группе", "type": "string", "defaultValue": "Alt+Right", "placeholder": "Нажмите сочетание" },
+  { "property": "zen-hotkeys.bindings.new-tab-in-group", "label": "Новая вкладка в группе", "type": "string", "defaultValue": "Alt+T", "placeholder": "Нажмите сочетание" },
+  { "property": "zen-hotkeys.bindings.duplicate-tab", "label": "Клонировать вкладку", "type": "string", "defaultValue": "Ctrl+Alt+K", "placeholder": "Нажмите сочетание" },
+  { "property": "zen-hotkeys.bindings.open-clipboard-url", "label": "Открыть URL из буфера обмена", "type": "string", "defaultValue": "Ctrl+Alt+V", "placeholder": "Нажмите сочетание" },
+  { "property": "zen-hotkeys.bindings.close-other-tabs", "label": "Закрыть остальные вкладки", "type": "string", "defaultValue": "Ctrl+Alt+O", "placeholder": "Нажмите сочетание" },
+  { "property": "zen-hotkeys.bindings.move-to-prev-group", "label": "Переместить в предыдущую группу", "type": "string", "defaultValue": "Ctrl+Alt+Comma", "placeholder": "Нажмите сочетание" },
+  { "property": "zen-hotkeys.bindings.move-to-next-group", "label": "Переместить в следующую группу", "type": "string", "defaultValue": "Ctrl+Alt+Period", "placeholder": "Нажмите сочетание" },
+  { "property": "zen-hotkeys.bindings.create-group", "label": "Создать группу из выделения", "type": "string", "defaultValue": "Ctrl+Alt+G", "placeholder": "Нажмите сочетание" },
+  { "property": "zen-hotkeys.bindings.delete-group", "label": "Распустить группу", "type": "string", "defaultValue": "Ctrl+Alt+U", "placeholder": "Нажмите сочетание" },
+  { "property": "zen-hotkeys.bindings.close-all", "label": "Закрыть все вкладки окна", "type": "string", "defaultValue": "Ctrl+Alt+Q", "placeholder": "Нажмите сочетание" },
+  { "property": "zen-hotkeys.bindings.close-tab", "label": "Закрыть текущую вкладку", "type": "string", "defaultValue": "Ctrl+Alt+X", "placeholder": "Нажмите сочетание" }
+]

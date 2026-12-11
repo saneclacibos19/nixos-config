@@ -1,0 +1,14 @@
+[package]
+name = "dictation-asr"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+libc = "0.2"
+# Чистый Rust, те же GGUF: на 780M через Vulkan втрое быстрее CPU-ggml.
+wavo = { version = "0.8.0", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

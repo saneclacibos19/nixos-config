@@ -1,0 +1,49 @@
+window-rule {
+    match app-id=r#"^org\.gnome\.Nautilus$"#
+    draw-border-with-background true
+}
+// === Zen Picture-in-Picture — плавающее окно ===
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    match app-id=r#"zen-beta$"# title="^Picture-in-Picture$"
+    open-floating true
+}
+
+// === Noctalia: окно обновления системы — плавающее ===
+window-rule {
+    match app-id="nixos-updates"
+    open-floating true
+}
+
+// === KeePassXC / GNOME Secrets — скрыть из трансляций ===
+window-rule {
+    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    match app-id=r#"^org\.gnome\.World\.Secrets$"#
+    block-out-from "screencast"
+}
+
+// === Скругление всех окон ===
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+
+// === Kitty и Zen — убрать фон у рамки ===
+// С prefer-no-csd niri заливает фон под окном цветом рамки, и при анимации
+// изменения размера он просвечивает сквозь кадр Zen рыжей полосой
+window-rule {
+    match app-id="kitty"
+    match app-id=r#"zen-beta$"#
+    match app-id=r#"firefox$"#
+    draw-border-with-background false
+}
+
+// === Xdg-desktop-portal-gtk — кастомная рамка ===
+window-rule {
+    match app-id="Xdg-desktop-portal-gtk"
+    border {
+        on
+        active-color "#bd93f9"
+
+    }
+}

@@ -1,0 +1,22 @@
+{
+  "figcraft": {
+    "version": "0.7.0",
+    "sha256": "f3ddf6194d2bbd523cd3195df90fa2cd5782d3946fc7833b7f6bf88fda37908d",
+    "description": "Interface design and prototyping (open source, Rust)"
+  },
+  "wordcraft": {
+    "version": "0.8.0",
+    "sha256": "0ece07cf3d91b923dfd80f90310e04983bde66f0279c6b60ddce89596dde0ddf",
+    "description": "Word processor with DOCX, ODT and RTF support (open source, Rust)"
+  },
+  "photocraft": {
+    "version": "0.23.1",
+    "sha256": "sha256-Q4Ou9noHzDcK0lCm7WABUgXT5sRj+vP/Sw9nuBeMz8g=",
+    "description": "Image editor with layers, masks and PSD support (open source, Rust)"
+  },
+  "vectorcraft": {
+    "version": "0.13.1",
+    "sha256": "35c0fcf6d3f9ebff6f33d257ff70eef414296f37f0d81f284e6f970e20fdb2c8",
+    "description": "Vector illustration tool (open source, Rust)"
+  }
+}

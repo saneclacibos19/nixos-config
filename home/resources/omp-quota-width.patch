@@ -1,0 +1,49 @@
+diff --git a/packages/tui/src/status-line/component.ts b/packages/tui/src/status-line/component.ts
+--- a/packages/tui/src/status-line/component.ts
++++ b/packages/tui/src/status-line/component.ts
+@@ -3312,6 +3312,30 @@
+ 		const totalWidth = () => leftWidth + rightWidth + minimumGapWidth();
+ 
+ 		if (topFillWidth > 0) {
++			const usageSegIdx = rightSegIds.indexOf("usage");
++			const usageIdx = usageSegIdx < 0 ? -1 : usageSegIdx + right.length - rightSegIds.length;
++			const usage = ctx.usage;
++			let preserveUsage = false;
++			if (usageIdx >= 0 && usage && totalWidth() > topFillWidth) {
++				const { fiveHour, daily, sevenDay, monthly } = usage;
++				if (fiveHour || daily || sevenDay || monthly) {
++					const compact = renderSegment("usage", {
++						...ctx,
++						usage: {
++							fiveHour: fiveHour && { percent: fiveHour.percent },
++							daily: daily && { percent: daily.percent },
++							sevenDay: sevenDay && { percent: sevenDay.percent },
++							monthly: monthly && { percent: monthly.percent },
++						},
++					});
++					const compactWidth = visibleWidth(compact.content);
++					right[usageIdx] = compact.content;
++					rightWidth += compactWidth - rightWidths[usageIdx];
++					rightWidths[usageIdx] = compactWidth;
++					preserveUsage = true;
++				}
++			}
++
+ 			// Truncate the session-name segment before dropping right segments —
+ 			// the title is the only elastic one on the right, and dropping it
+ 			// wholesale left narrow bars (and the ≤76-col composer previews)
+@@ -3331,6 +3355,14 @@
+ 				}
+ 			}
+ 			while (totalWidth() > topFillWidth && right.length > 0) {
++				// Keep the quota pair together. Shrink or drop left-side details first.
++				if (
++					preserveUsage &&
++					right.length - 1 === usageIdx &&
++					rightWidth + Math.max(1, embeddedContextWidth) <= topFillWidth
++				) {
++					break;
++				}
+ 				const removedWidth = rightWidths[right.length - 1];
+ 				right.pop();
+ 				rightWidths.pop();

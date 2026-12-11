@@ -1,0 +1,28 @@
+{
+  "id": "zen-hotkeys",
+  "name": "Tab Hotkeys",
+  "description": "Tab and folder hotkeys for Zen: cycling inside a folder, moving tabs between folders, creating and deleting folders, duplicate, clipboard URL, close others/all. Bindings are recorded right in the mod settings.",
+  "author": "astra",
+  "version": "1.0.0",
+  "tags": [
+    "tabs",
+    "folders",
+    "shortcuts",
+    "hotkeys"
+  ],
+  "scripts": {
+    "zen-hotkeys.uc.js": {
+      "name": "Core script",
+      "description": "Registers the hotkeys and the press-to-record settings fields.",
+      "include": [
+        "chrome://browser/content/browser.xhtml",
+        "about:preferences*",
+        "about:settings*"
+      ]
+    }
+  },
+  "preferences": "preferences.json",
+  "fork": [
+    "zen"
+  ]
+}

@@ -1,0 +1,19 @@
+[package]
+name = "dictation-osd"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Без xkbcommon: клавиатура панели не нужна
+smithay-client-toolkit = { version = "0.19", default-features = false, features = ["calloop"] }
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
+tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd"] }
+serde_json = "1"
+libc = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

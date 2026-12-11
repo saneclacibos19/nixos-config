@@ -1,0 +1,223 @@
+diff --git a/packages/tui/src/status-line/component.ts b/packages/tui/src/status-line/component.ts
+--- a/packages/tui/src/status-line/component.ts
++++ b/packages/tui/src/status-line/component.ts
+@@ -630,14 +630,10 @@
+ 	segments.length = writeIndex;
+ }
+ 
+-function formatEmbeddedContextPercent(percent: number): string {
+-	return `${percent > 0 && percent < 1 ? percent.toFixed(1) : Math.round(percent)}%`;
+-}
+-
+-/** Gap width the embedded gauge needs for its labels; an unknown percent (`null`) shows the window label alone. */
+-function embeddedContextGaugeMinWidth(percent: number | null, contextWindow: number): number {
+-	const percentWidth = percent === null ? 0 : formatEmbeddedContextPercent(percent).length + 2;
+-	return percentWidth + formatNumber(contextWindow).length + 2;
++/** Reserve room for the token count and the window; unknown usage shows only the window. */
++function embeddedContextGaugeMinWidth(ctx: SegmentContext): number {
++	const usedWidth = ctx.contextPercent === null ? 0 : formatNumber(ctx.contextTokens).length + 2;
++	return usedWidth + formatNumber(ctx.contextWindow).length + 2;
+ }
+ 
+ function hasGitSegment(segments: readonly StatusLineSegmentId[]): boolean {
+@@ -3301,7 +3297,7 @@
+ 		// this budget a long path/session title can leave a one-cell gap: the
+ 		// context segment is gone, and the gauge silently omits its labels too.
+ 		const embeddedContextWidth = embedContext
+-			? embeddedContextGaugeMinWidth(ctx.contextPercent, ctx.contextWindow)
++			? embeddedContextGaugeMinWidth(ctx)
+ 			: 0;
+ 		const minimumGapWidth = (): number => {
+ 			if (!embeddedContextWidth) return left.length > 0 && right.length > 0 ? 1 : 0;
+@@ -3448,7 +3444,7 @@
+ 	 * - `percentage`: used portion in accent, remainder in the border color.
+ 	 * - `annotated` : percentage plus preset-aware markers where
+ 	 *   speculative compaction starts and where auto-compaction fires.
+-	 * - `embedded` (default): annotated markers plus percentage/window labels absorbed
++	 * - `embedded` (default): annotated markers plus used/window token counts absorbed
+ 	 *   from configured context segments.
+ 	 */
+ 	#buildContextGaugeFill(
+@@ -3469,31 +3465,27 @@
+ 		}
+ 
+ 		// Unknown usage against a known window (startup prepaint) draws the fresh-session
+-		// gauge: one lit cell and the window label, no percent.
++		// gauge: one lit cell and the window label, no used-token count.
+ 		const clampedPct = pct === null ? 0 : Math.min(100, Math.max(0, pct));
+-		let percentLabel = "";
++		let usedLabel = "";
+ 		let windowLabel = "";
+-		let percentStart = -1;
++		let usedStart = -1;
+ 		let windowStart = -1;
+ 		let scaleWidth = gapWidth;
+ 		// >100%: usage anchored past the active window (e.g. model switch to a
+ 		// smaller window). The bar clamps full, but the embedded label breaks
+-		// past the window label — `──200K─120%` with the percent in error color.
+-		const percentOverflow = pct !== null && pct > 100;
+-		if (embedContext) {
+-			const candidatePercent = pct === null ? "" : formatEmbeddedContextPercent(percentOverflow ? pct : clampedPct);
+-			const candidateWindow = formatNumber(ctx.contextWindow);
+-			if (gapWidth >= embeddedContextGaugeMinWidth(pct, ctx.contextWindow)) {
+-				percentLabel = candidatePercent;
+-				windowLabel = candidateWindow;
+-				if (percentOverflow) {
+-					percentStart = gapWidth - percentLabel.length;
+-					windowStart = percentStart - 1 - windowLabel.length;
+-				} else {
+-					windowStart = gapWidth - windowLabel.length - 1;
+-				}
+-				scaleWidth = windowStart;
++		// past the window label — `──200K─240K` with used tokens in error color.
++		const contextOverflow = pct !== null && pct > 100;
++		if (embedContext && gapWidth >= embeddedContextGaugeMinWidth(ctx)) {
++			usedLabel = pct === null ? "" : formatNumber(ctx.contextTokens);
++			windowLabel = formatNumber(ctx.contextWindow);
++			if (contextOverflow) {
++				usedStart = gapWidth - usedLabel.length;
++				windowStart = usedStart - 1 - windowLabel.length;
++			} else {
++				windowStart = gapWidth - windowLabel.length - 1;
+ 			}
++			scaleWidth = windowStart;
+ 		}
+ 
+ 		// At least one accent cell: a fresh session still shows the session-accent
+@@ -3518,23 +3510,23 @@
+ 			}
+ 		}
+ 
+-		if (percentLabel && percentStart < 0) {
+-			const maxStart = scaleWidth - percentLabel.length - 1;
++		if (usedLabel && usedStart < 0) {
++			const maxStart = scaleWidth - usedLabel.length - 1;
+ 			const preferredStart = Math.min(maxStart, Math.max(1, usedCount));
+ 			const overlapsBoundary = (start: number): boolean => {
+-				const end = start + percentLabel.length;
++				const end = start + usedLabel.length;
+ 				return (speculationIdx >= start && speculationIdx < end) || (thresholdIdx >= start && thresholdIdx < end);
+ 			};
+ 			for (let distance = 0; distance <= maxStart; distance++) {
+ 				const left = preferredStart - distance;
+ 				if (left >= 1 && !overlapsBoundary(left)) {
+-					percentStart = left;
++					usedStart = left;
+ 					break;
+ 				}
+ 				if (distance === 0) continue;
+ 				const right = preferredStart + distance;
+ 				if (right <= maxStart && !overlapsBoundary(right)) {
+-					percentStart = right;
++					usedStart = right;
+ 					break;
+ 				}
+ 			}
+@@ -3554,8 +3546,8 @@
+ 
+ 		// Emit runs, not cells: each stretch of plain rule between markers and
+ 		// labels is one `repeat`, and color escapes change only at run edges.
+-		// Precedence per cell: percent label > threshold > speculation > window label.
+-		const percentEnd = percentStart >= 0 ? percentStart + percentLabel.length : -1;
++		// Precedence per cell: used label > threshold > speculation > window label.
++		const usedEnd = usedStart >= 0 ? usedStart + usedLabel.length : -1;
+ 		const windowEnd = windowStart >= 0 ? windowStart + windowLabel.length : -1;
+ 		let out = "\x1b[49m";
+ 		let activeColor = "";
+@@ -3563,10 +3555,10 @@
+ 		while (i < gapWidth) {
+ 			let color: string;
+ 			let text: string;
+-			if (i >= percentStart && i < percentEnd) {
+-				const end = Math.min(percentEnd, gapWidth);
+-				color = percentOverflow ? overflowColor : usedColor;
+-				text = percentLabel.slice(i - percentStart, end - percentStart);
++			if (i >= usedStart && i < usedEnd) {
++				const end = Math.min(usedEnd, gapWidth);
++				color = contextOverflow ? overflowColor : usedColor;
++				text = usedLabel.slice(i - usedStart, end - usedStart);
+ 				i = end;
+ 			} else if (i === thresholdIdx) {
+ 				color = thresholdColor;
+@@ -3579,7 +3571,7 @@
+ 			} else {
+ 				const inWindow = i >= windowStart && i < windowEnd;
+ 				let end = Math.min(inWindow ? windowEnd : i < usedCount ? usedCount : gapWidth, gapWidth);
+-				if (percentStart > i && percentStart < end) end = percentStart;
++				if (usedStart > i && usedStart < end) end = usedStart;
+ 				if (thresholdIdx > i && thresholdIdx < end) end = thresholdIdx;
+ 				if (speculationIdx > i && speculationIdx < end) end = speculationIdx;
+ 				if (!inWindow && windowStart > i && windowStart < end) end = windowStart;
+@@ -3933,7 +3925,7 @@
+ 					? { parts: [{ value: speculationAt }, { value: used - speculationAt, token: "accent" }] }
+ 					: {}),
+ 				...(marks.length > 0 ? { marks } : {}),
+-				...(pct === null ? {} : { label: `${Math.round(pct)}%` }),
++				...(pct === null ? {} : { label: formatNumber(ctx.contextTokens) }),
+ 				...(window > 0 ? { total: formatNumber(window) } : {}),
+ 				title: lines.join("\n"),
+ 				actions: { click: "status.context" },
+diff --git a/packages/tui/src/status-line/presets.ts b/packages/tui/src/status-line/presets.ts
+--- a/packages/tui/src/status-line/presets.ts
++++ b/packages/tui/src/status-line/presets.ts
+@@ -4,7 +4,7 @@
+ export const STATUS_LINE_PRESETS: Record<StatusLinePreset, PresetDef> = {
+ 	default: {
+ 		leftSegments: ["pi", "vim", "model", "mode", "collab", "stream", "path", "git", "pr", "context_pct", "cost"],
+-		rightSegments: ["session_name"],
++		rightSegments: ["usage", "session_name"],
+ 		separator: "powerline-thin",
+ 		segmentOptions: {
+ 			model: { showThinkingLevel: true },
+diff --git a/packages/tui/src/status-line/segments.ts b/packages/tui/src/status-line/segments.ts
+--- a/packages/tui/src/status-line/segments.ts
++++ b/packages/tui/src/status-line/segments.ts
+@@ -21,7 +21,6 @@
+ import { formatBillingSummary } from "./metrics";
+ import { sanitizeStatusText } from "../chrome/shared";
+ import {
+-	formatContextUsage,
+ 	getContextUsageLevel,
+ 	getContextUsageThemeColor,
+ 	getContextUsageTone,
+@@ -843,6 +842,13 @@
+ 	},
+ };
+ 
++function contextTokenLabel(ctx: SegmentContext): string {
++	const window = ctx.contextWindow;
++	if (!Number.isFinite(window) || window <= 0) return `${formatNumber(ctx.contextTokens)}/?`;
++	const total = formatNumber(window);
++	return ctx.contextPercent === null ? total : `${formatNumber(ctx.contextTokens)}/${total}`;
++}
++
+ const contextPctSegment: StatusLineSegment = {
+ 	id: "context_pct",
+ 	render(ctx) {
+@@ -866,11 +872,7 @@
+ 						: theme.fg(color, theme.icon.auto)
+ 			}`;
+ 		}
+-		// A known window with unknown usage (startup prepaint) shows the window alone.
+-		const text = theme.fg(
+-			color,
+-			pct === null && window > 0 ? formatNumber(window) : formatContextUsage(pct, window, ctx.contextTokens),
+-		);
++		const text = theme.fg(color, contextTokenLabel(ctx));
+ 		const content = withIcon(theme.icon.context, `${text}${autoIcon}`);
+ 
+ 		return { content, visible: true };
+@@ -880,12 +882,7 @@
+ 		const window = ctx.contextWindow;
+ 		const level = getContextUsageLevel(pct ?? 0, window);
+ 		const color = getContextUsageThemeColor(level);
+-		const spans: TspSpan[] = [
+-			span(
+-				pct === null && window > 0 ? formatNumber(window) : formatContextUsage(pct, window, ctx.contextTokens),
+-				color,
+-			),
+-		];
++		const spans: TspSpan[] = [span(contextTokenLabel(ctx), color)];
+ 		if (ctx.autoCompactEnabled && theme.icon.auto) {
+ 			// Async-compaction indicator: the terminal pulses the auto icon while a
+ 			// background speculation runs; an armed result holds it in accent.

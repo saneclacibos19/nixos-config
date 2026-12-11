@@ -1,0 +1,15 @@
+// Noctalia и Nautilus в фоне запускаются systemd-юнитами (home/noctalia.nix, home/nautilus.nix)
+
+include "./cfg/animation.kdl"
+include "./cfg/keybinds.kdl"
+include "./cfg/input.kdl"
+include "./cfg/display.kdl"
+include "./cfg/layout.kdl"
+include "./cfg/rules.kdl"
+include "./cfg/misc.kdl"
+
+include "./noctalia.kdl"
+
+// Mod+Escape = отмена диктовки на время записи (перекрывает обычный Mod+Escape), пишет и очищает сам dictate (home/whisper-dictation.nix)
+include "./dictate.kdl"
+
